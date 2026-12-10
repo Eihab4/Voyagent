@@ -10,8 +10,12 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatResult
 from pydantic import ConfigDict, Field
 
+from app.agents.planner import PlanningProgress
 from app.dtos.search.web_search_result import WebSearchResult
+from app.dtos.trip.cost_report import CostReport
+from app.dtos.trip.destination_shortlist import DestinationShortlist
 from app.dtos.trip.plan_trip_request import PlanTripRequest
+from app.dtos.trip.trip_plan import TripPlan
 from app.enums.trip import Currency, Interest
 
 OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
@@ -128,3 +132,78 @@ def trip_request() -> PlanTripRequest:
         max_time_zone_difference_hours=2,
         wants_restaurants_nearby=True,
     )
+
+
+class FakeDestinationFinder:
+    def __init__(self) -> None:
+        self.shortlist = DestinationShortlist(candidates=[])
+        self.failure: Exception | None = None
+        self.received_exclusions: list[list[str]] = []
+
+    def find_destinations(
+        self, request: PlanTripRequest, excluded_destinations: list[str]
+    ) -> DestinationShortlist:
+        self.received_exclusions.append(excluded_destinations)
+        if self.failure is not None:
+            raise self.failure
+        return self.shortlist
+
+
+class FakeCostChecker:
+    def __init__(self) -> None:
+        self.cost_report = CostReport(estimates=[])
+        self.failure: Exception | None = None
+        self.received_destinations: list[list[str]] = []
+
+    def check_costs(
+        self, request: PlanTripRequest, destinations: list[str]
+    ) -> CostReport:
+        self.received_destinations.append(destinations)
+        if self.failure is not None:
+            raise self.failure
+        return self.cost_report
+
+
+class FakeTripPlanner:
+    def __init__(self, trip_plan: TripPlan) -> None:
+        self.trip_plan = trip_plan
+        self.failure: Exception | None = None
+        self.received_requests: list[PlanTripRequest] = []
+
+    def plan(self, request: PlanTripRequest, progress: PlanningProgress) -> TripPlan:
+        self.received_requests.append(request)
+        if self.failure is not None:
+            raise self.failure
+        return self.trip_plan
+
+
+class FakePlanningProgress:
+    def __init__(self) -> None:
+        self.reported_steps: list[tuple[str, list[str]]] = []
+
+    def report_scouting(self) -> None:
+        self.reported_steps.append(("scouting", []))
+
+    def report_shortlist(self, destinations: list[str]) -> None:
+        self.reported_steps.append(("shortlist", destinations))
+
+    def report_pricing(self, destinations: list[str]) -> None:
+        self.reported_steps.append(("pricing", destinations))
+
+    def report_choosing(self) -> None:
+        self.reported_steps.append(("choosing", []))
+
+
+@pytest.fixture
+def fake_planning_progress() -> FakePlanningProgress:
+    return FakePlanningProgress()
+
+
+@pytest.fixture
+def fake_destination_finder() -> FakeDestinationFinder:
+    return FakeDestinationFinder()
+
+
+@pytest.fixture
+def fake_cost_checker() -> FakeCostChecker:
+    return FakeCostChecker()

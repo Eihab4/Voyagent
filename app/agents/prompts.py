@@ -35,3 +35,55 @@ Total budget: {total_budget}
 Hotel budget per night: {hotel_budget_per_night}
 Wants restaurants nearby: {wants_restaurants_nearby}
 Destinations: {destinations}"""
+
+PLANNER_SYSTEM_PROMPT = """\
+You are the Trip Planner and you lead a small travel planning team.
+find_destinations asks the Destination Scout for places that suit the traveller.
+check_costs asks the Cost Checker to price destinations written as "City, Country".
+First call find_destinations, then call check_costs with the places it returned.
+A destination fits the budget when its flight, hotel and food costs add up to no more
+than the total budget. If none fits, call find_destinations once more with the
+places already checked excluded, then call check_costs for the new places.
+Recommend the destination that best fits the traveller's interests, budget, flight
+time, time-zone limit and wish for restaurants nearby, plus up to two runner-ups.
+Prefer destinations within budget.
+Copy flight hours, time-zone difference, costs and restaurants exactly as your team
+reported them. In reason, speak to the traveller as "you" and explain in two or
+three plain sentences why the place suits them."""
+
+PLANNER_TASK_TEMPLATE = """\
+Plan a trip for this traveller.
+Home city: {home_city}
+Travel dates: {start_date} to {end_date} ({night_count} nights)
+Interests: {interests}
+Total budget: {total_budget} {currency}
+Hotel budget per night: {hotel_budget_per_night} {currency}
+Maximum flight time: {max_flight_hours} hours
+Maximum time-zone difference: {max_time_zone_difference_hours} hours
+Wants restaurants nearby: {wants_restaurants_nearby}"""
+
+FIND_DESTINATIONS_TOOL_DESCRIPTION = (
+    "Ask the Destination Scout for up to 5 destinations that match the traveller. "
+    "Pass the destinations to leave out as 'City, Country', or an empty list."
+)
+
+CHECK_COSTS_TOOL_DESCRIPTION = (
+    "Ask the Cost Checker to estimate flight, hotel and food costs and find "
+    "nearby restaurants. Pass the destinations as 'City, Country'."
+)
+
+SCOUT_UNAVAILABLE_MESSAGE = (
+    "The Destination Scout could not finish. Plan with what you have."
+)
+
+COST_CHECKER_UNAVAILABLE_MESSAGE = (
+    "The Cost Checker could not finish. Plan with what you have."
+)
+
+SCOUT_LIMIT_REACHED_MESSAGE = (
+    "You already asked the Destination Scout twice. Plan with what you have."
+)
+
+COST_CHECKER_LIMIT_REACHED_MESSAGE = (
+    "You already asked the Cost Checker twice. Plan with what you have."
+)
