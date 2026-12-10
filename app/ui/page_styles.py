@@ -10,6 +10,7 @@ PAGE_STYLES = """
   --vg-seagrass: #1E6A50;
   --vg-signal: #A1243A;
   --vg-rope: #B9CBC5;
+  --vg-line: rgba(18, 50, 74, 0.12);
   --vg-foam: rgba(243, 246, 244, 0.72);
   --vg-haze: rgba(243, 246, 244, 0.34);
 }
@@ -47,19 +48,19 @@ PAGE_STYLES = """
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 2rem;
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--vg-rope);
-  margin-bottom: 0.5rem;
+  gap: 0.5rem 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--vg-line);
+  margin-bottom: 0.75rem;
 }
 .vg-brand {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 .vg-mark {
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 1.75rem;
+  height: 1.75rem;
   flex: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312324A'/%3E%3Cpath d='M16.5 48.5Q18.5 20.5 45.5 18.5' fill='none' stroke='%23F3F6F4' stroke-width='4.8' stroke-linecap='round'/%3E%3Ccircle cx='16.5' cy='48.5' r='4.2' fill='%23F3F6F4'/%3E%3Ccircle cx='45.5' cy='18.5' r='11.5' fill='%2312324A'/%3E%3Ccircle cx='45.5' cy='18.5' r='8' fill='%23E9B21F'/%3E%3C/svg%3E")
     center / contain no-repeat;
@@ -67,15 +68,19 @@ PAGE_STYLES = """
 .vg-wordmark {
   margin: 0;
   padding: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
-  font-stretch: 150%;
+  font-size: 1.375rem;
+  font-weight: 720;
+  font-stretch: 120%;
   line-height: 1;
+  letter-spacing: 0.01em;
   color: var(--vg-deep);
 }
 .vg-tagline {
   margin: 0;
-  max-width: 46ch;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--vg-line);
+  font-size: 0.95rem;
+  line-height: 1.4;
   color: var(--vg-kelp);
 }
 
@@ -397,6 +402,11 @@ PAGE_STYLES = """
 }
 
 @media (max-width: 640px) {
+  .vg-tagline {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: none;
+  }
   .vg-chart {
     padding: 1.75rem 1.5rem 2rem;
     border-radius: 0.75rem;

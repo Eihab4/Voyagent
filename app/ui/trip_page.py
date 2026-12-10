@@ -73,8 +73,8 @@ MASTHEAD_HTML = (
     '<header class="vg-masthead">'
     '<div class="vg-brand"><span class="vg-mark" aria-hidden="true"></span>'
     '<h1 class="vg-wordmark">Voyagent</h1></div>'
-    '<p class="vg-tagline">Tell it what you like and what you can spend. '
-    "Three agents find the one place that fits.</p>"
+    '<p class="vg-tagline">Three agents find the one place that fits your taste '
+    "and your budget.</p>"
     "</header>"
 )
 
