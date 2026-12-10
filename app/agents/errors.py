@@ -1,0 +1,2 @@
+class AgentRunFailedError(Exception):
+    pass
