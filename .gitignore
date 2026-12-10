@@ -12,3 +12,4 @@ wheels/
 
 # Never commit markdown files
 *.md
+.gstack/
