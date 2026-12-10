@@ -8,5 +8,19 @@ dependencies = [
     "langchain>=1.5.2",
     "openai>=3.65.0",
     "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
 ]
 
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.mypy]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["tavily", "tavily.*", "requests", "requests.*"]
+ignore_missing_imports = true
