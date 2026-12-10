@@ -1,7 +1,10 @@
+import logging
 import os
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseModel):
@@ -13,9 +16,14 @@ class Settings(BaseModel):
 
 def load_settings() -> Settings:
     load_dotenv()
-    return Settings.model_validate(
-        {
-            "openai_api_key": os.getenv("OPENAI_API_KEY"),
-            "tavily_api_key": os.getenv("TAVILY_API_KEY"),
-        }
-    )
+    try:
+        return Settings.model_validate(
+            {
+                "openai_api_key": os.getenv("OPENAI_API_KEY"),
+                "tavily_api_key": os.getenv("TAVILY_API_KEY"),
+            }
+        )
+    except ValidationError as error:
+        invalid_settings = ",".join(str(detail["loc"][0]) for detail in error.errors())
+        logger.error("settings_invalid", extra={"invalid_settings": invalid_settings})
+        raise

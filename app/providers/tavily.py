@@ -60,7 +60,9 @@ class TavilyWebSearcher:
             raw_response = self._client.search(
                 query, max_results=MAX_RESULTS, timeout=SEARCH_TIMEOUT_SECONDS
             )
-            return _TavilySearchResponse.model_validate(raw_response).results
+            results = _TavilySearchResponse.model_validate(raw_response).results
         except _SEARCH_FAILURES as error:
             logger.warning("web_search_failed", extra={"failure": type(error).__name__})
             raise WebSearchFailedError from error
+        logger.info("web_search_completed", extra={"result_count": len(results)})
+        return results

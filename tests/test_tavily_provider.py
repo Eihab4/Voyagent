@@ -47,6 +47,27 @@ def test_search_returns_url_and_content_of_each_result(
     ]
 
 
+def test_successful_search_logs_completed_event_with_result_count(
+    fake_tavily_client: FakeTavilySearchClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_tavily_client.raw_response = {
+        "results": [
+            {"url": "https://example.com/lisbon-hotels", "content": "Ten hotels."},
+            {"url": "https://example.org/alfama", "content": "Alfama guide."},
+        ]
+    }
+    searcher = TavilyWebSearcher(fake_tavily_client)
+
+    with caplog.at_level(logging.INFO):
+        searcher.search("hotels near jane.doe@example.com")
+
+    assert caplog.record_tuples == [
+        ("app.providers.tavily", logging.INFO, "web_search_completed")
+    ]
+    assert caplog.records[0].__dict__["result_count"] == 2
+    assert "jane.doe@example.com" not in str(caplog.records[0].__dict__)
+
+
 def test_search_with_no_results_returns_empty_list(
     fake_tavily_client: FakeTavilySearchClient,
 ) -> None:
